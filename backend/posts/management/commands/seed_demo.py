@@ -39,6 +39,18 @@ BODIES = [
     'turns out you can just read the source.',
     'refactored something nobody will notice. deeply satisfying.',
     'the feed is real now. it has other people in it.',
+    'named a variable correctly on the first try. peaked.',
+    'the migration ran clean and i do not trust it.',
+    'today i learned my index was on the wrong column.',
+    'every timezone bug is the same bug wearing a hat.',
+    'wrote documentation. for myself. in three months.',
+    'the api returned exactly what i asked for, which was the problem.',
+    'nothing humbles you like reading code you wrote in march.',
+    'finally understand what select_related actually does.',
+    'shipped it. told no one. perfect launch.',
+    'my css works and i am afraid to touch it.',
+    'the error message was right and i was wrong.',
+    'two tabs open: the docs, and the same docs from 2019.',
 ]
 
 COMMENTS = [

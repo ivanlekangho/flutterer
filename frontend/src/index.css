@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+/* The confirmed "blush paper" direction. Every colour in the UI comes from
+   here, so re-theming is one edit rather than a find-and-replace. */
+@theme {
+  --color-paper: #FDF7F5;
+  --color-surface: #FFFFFF;
+  --color-blush: #F6E2E7;
+  --color-line: #EEDDE1;
+  --color-rose: #C4738F;
+  --color-rose-deep: #A85B79;
+  --color-muted: #8A7078;
+  --color-ink: #3B2C31;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+html {
+  background-color: var(--color-paper);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Rose focus ring everywhere, so keyboard navigation stays visible without
+   each component re-declaring it. */
+*:focus-visible {
+  outline: 2px solid var(--color-rose);
+  outline-offset: 2px;
+}
