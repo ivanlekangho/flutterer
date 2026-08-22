@@ -1,0 +1,5 @@
+-r requirements.txt
+# MySQL driver, needed only where DB_ENGINE=mysql (EC2 talking to RDS).
+# Kept out of requirements.txt because installing it locally requires the
+# MySQL client C headers, which this project does not need for SQLite dev.
+mysqlclient==2.2.7

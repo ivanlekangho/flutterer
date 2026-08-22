@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__visualize__read_me",
+      "Bash(python3 -c ' *)",
+      "mcp__visualize__show_widget",
+      "Bash(git init *)",
+      "Bash(python3 -m venv backend/.venv)",
+      "Bash(backend/.venv/bin/pip install *)",
+      "Bash(backend/.venv/bin/pip list *)",
+      "Bash(.venv/bin/django-admin startproject *)",
+      "Bash(.venv/bin/python manage.py startapp accounts)",
+      "Bash(.venv/bin/python manage.py startapp posts)",
+      "Bash(.venv/bin/python manage.py check)",
+      "Bash(.venv/bin/python manage.py makemigrations)",
+      "Bash(.venv/bin/python manage.py migrate)"
+    ]
+  }
+}
