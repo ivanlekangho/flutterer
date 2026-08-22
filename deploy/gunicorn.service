@@ -1,0 +1,28 @@
+# /etc/systemd/system/gunicorn.service
+[Unit]
+Description=flutterer gunicorn daemon
+Requires=gunicorn.socket
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/flutterer/backend
+EnvironmentFile=/home/ubuntu/flutterer/backend/.env
+# 3 workers = (2 x 1 vCPU) + 1, the standard starting point. Each worker holds
+# its own database connection, so this interacts with RDS max_connections --
+# see the note in DEPLOY.md before raising it.
+ExecStart=/home/ubuntu/flutterer/backend/.venv/bin/gunicorn \
+    --workers 3 \
+    --bind unix:/run/gunicorn.sock \
+    --access-logfile - \
+    --error-logfile - \
+    config.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=5
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

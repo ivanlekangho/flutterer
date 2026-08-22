@@ -32,9 +32,27 @@ Demo accounts: `mira`, `theo`, `juno`, `wren`, `sage` — password `flutterer-de
 cd backend && .venv/bin/python manage.py test
 ```
 
+## Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Runs on http://localhost:5173 against the API at http://localhost:8000.
+
 ## API
 
 Full route list with methods is documented at the top of `backend/config/urls.py`.
+
+## Deployment
+
+`deploy/DEPLOY.md` is a step-by-step AWS runbook: IAM and billing guardrails,
+RDS MySQL in a private security group, EC2 behind nginx and gunicorn, and
+HTTPS via Let's Encrypt. `deploy/` also holds the nginx site config and the
+gunicorn systemd units.
 
 ## Design tokens
 

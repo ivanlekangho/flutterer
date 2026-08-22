@@ -186,13 +186,39 @@ POST_BODY_MAX_LENGTH = 500
 COMMENT_BODY_MAX_LENGTH = 500
 
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Nothing in the app sends email -- there is no password-reset flow -- so in
+# production MAILERS is deliberately left at Django's default rather than
+# pinned to a console/dummy backend, which `check --deploy` rejects as
+# development-only. Add real SMTP config here if password reset is ever added.
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 if not DEBUG:
+    # nginx terminates TLS and forwards over a unix socket, so Django only
+    # knows the request was HTTPS from this header. Without it, request.is_secure()
+    # is False and secure cookies are never set.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Needed for the Django admin login form over HTTPS. Django rejects the
+    # POST with a CSRF origin error if the scheme+host is not listed here.
+    CSRF_TRUSTED_ORIGINS = [
+        origin
+        for host in ALLOWED_HOSTS
+        if host not in {'localhost', '127.0.0.1'}
+        for origin in (f'https://{host}',)
+    ]
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    # Both of these are env-gated and default OFF on purpose. Turning them on
+    # before a certificate actually works is a classic way to lock yourself out
+    # of your own site: the redirect sends you to an HTTPS endpoint that is not
+    # serving yet, and HSTS makes browsers *remember* that for a year. Enable
+    # them only once https:// is confirmed working.
+    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', False)
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '0'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0

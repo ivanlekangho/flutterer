@@ -1,0 +1,11 @@
+# /etc/systemd/system/gunicorn.socket
+[Unit]
+Description=flutterer gunicorn socket
+
+[Socket]
+ListenStream=/run/gunicorn.sock
+SocketUser=www-data
+SocketMode=660
+
+[Install]
+WantedBy=sockets.target
