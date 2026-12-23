@@ -197,8 +197,9 @@ aws rds create-db-instance \
   --storage-type gp3 \
   --db-name flutterer \
   --vpc-security-group-ids "$DB_SG" \
+  --db-subnet-group-name flutterer-db-subnets \
   --no-publicly-accessible \
-  --backup-retention-period 7 \
+  --backup-retention-period 1 \
   --no-multi-az \
   --no-auto-minor-version-upgrade
 ```
@@ -206,6 +207,34 @@ aws rds create-db-instance \
 `--no-publicly-accessible` is what you chose: the instance gets no public
 endpoint at all. `--no-multi-az` matters — **Multi-AZ is not free tier** and
 roughly doubles the cost.
+
+`--backup-retention-period 1` rather than 7: the credit-based free plan caps
+retention, and asking for 7 fails outright with `FreeTierRestrictionError`.
+One day still gives a daily automated snapshot.
+
+The default DB subnet group does not exist in an account that has never used
+RDS, and `create-db-instance` fails with `DBSubnetGroupNotFoundFault`. Create
+one first from the default VPC's subnets (it needs at least two availability
+zones):
+
+```bash
+SUBNET_IDS=( $(aws ec2 describe-subnets --filters Name=vpc-id,Values=$VPC_ID --query 'Subnets[].SubnetId' --output text) )
+aws rds create-db-subnet-group \
+  --db-subnet-group-name flutterer-db-subnets \
+  --db-subnet-group-description "flutterer default VPC subnets" \
+  --subnet-ids "${SUBNET_IDS[@]}"
+```
+
+The array is not decoration. zsh does not word-split unquoted parameters, so
+`--subnet-ids $SUBNET_IDS` passes every ID as one argument and fails. Expanding
+`"${SUBNET_IDS[@]}"` splits correctly in both zsh and bash.
+
+Note also that default-VPC subnets are *public* subnets. "Private" here means
+`--no-publicly-accessible` (no public IP or DNS name) plus a security group
+admitting only the web tier -- not a private-subnet-and-NAT architecture. The
+internet cannot route to the database either way, but the mechanism is the
+security group and the missing public IP, so do not describe it as a private
+subnet.
 
 Provisioning takes 5-10 minutes. Wait, then grab the endpoint:
 
