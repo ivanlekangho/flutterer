@@ -16,28 +16,42 @@ database.
 
 ---
 
-## Read this before you start: which free tier are you on?
+## Cost situation (confirmed 2026-12-23)
 
-AWS changed its free tier model in 2025. New accounts get a **credit-based
-plan** (a fixed credit allowance that expires after ~6 months) rather than the
-old **12-month always-free-tier-eligible** model. Which one you have changes
-whether "free tier eligible" means "costs nothing" or "spends your credits".
+This account is on the **credit-based free plan**, not the old 12-month free
+tier: **$100 in credits, and the plan period ends in 62 days (~2027-02-23)**.
+Free access ends at whichever comes first -- the period expiring or the
+credits running out.
 
-Check first: **Billing and Cost Management → Free tier** in the console. It
-will show either remaining credits or 12-month free tier usage.
+What that means in practice:
 
-Either way, do step 1 before creating any resource.
+- Service-level Free Tier limits still apply (750 hours/month of a t2.micro,
+  750 hours of db.t3.micro, and so on). Usage *above* those limits draws from
+  the $100 credit balance.
+- This stack is one small EC2 instance, one small RDS instance, two 20 GB
+  volumes and one public IPv4 address. That sits inside or close to the Free
+  Tier limits, so $100 across 62 days is comfortable. It is not a budget to be
+  careless with: an accidental Multi-AZ RDS or a larger instance class burns
+  it fast.
+- **There is a deadline.** The deployment goes dark in late February
+  regardless of credits. Deploy early, verify it, and capture evidence
+  (screenshots, a short screen recording of the live site) while it is up.
+- Once verified, consider tearing down (section 12) and redeploying from this
+  runbook when you actually need the live link -- before an interview, say.
+  A redeploy is roughly 30 minutes and stops the meter in between. Keeping
+  the stack idle for two months spends credits for nothing.
 
-Two costs that surprise people regardless of plan:
+Two costs that surprise people:
 
-- **Public IPv4 addresses are billed** (~$0.005/hour, roughly $3.60/month) since
-  February 2024. The 12-month free tier includes 750 hours/month of it; the
-  credit plan draws it from credits. You need one public IP, so budget for it.
+- **Public IPv4 addresses are billed** (~$0.005/hour, roughly $3.60/month)
+  since February 2024. You need one.
 - **An Elastic IP costs nothing while attached to a running instance** but is
-  billed when unattached. If you stop the instance without releasing the IP,
-  you pay for it.
+  billed when unattached. Stopping the instance without releasing the IP means
+  paying for it.
 
-Anything below that is *not* free tier eligible is called out explicitly.
+Anything below that is *not* Free Tier eligible is called out explicitly.
+Section 1's budget alarm matters more on this plan than it would on the old
+one: credits are finite, so set it before creating anything.
 
 ---
 
