@@ -285,9 +285,11 @@ echo "$AMI_ID"
 ```bash
 export INSTANCE_ID=$(aws ec2 run-instances \
   --image-id "$AMI_ID" \
-  --instance-type t2.micro \
+  --instance-type t3.micro \
   --key-name flutterer-key \
   --security-group-ids "$WEB_SG" \
+  --credit-specification CpuCredits=standard \
+  --metadata-options 'HttpTokens=required,HttpEndpoint=enabled' \
   --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":20,"VolumeType":"gp3","DeleteOnTermination":true}}]' \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=flutterer}]' \
   --query 'Instances[0].InstanceId' --output text)
@@ -350,7 +352,7 @@ finished provisioning.
 On the instance:
 
 ```bash
-git clone YOUR_REPO_URL flutterer
+git clone https://github.com/ivanlekangho/flutterer.git flutterer
 cd flutterer/backend
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
